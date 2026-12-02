@@ -1,0 +1,10 @@
+# Secrets: must never enter an image
+src/main/resources/application-local.properties
+.env
+# Not needed for the build, and they slow it down
+target/
+frontend/
+.git/
+.idea/
+src/main/java/com/mediqueue/practice/
+src/test/

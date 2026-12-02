@@ -52,7 +52,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-        } catch (io.jsonwebtoken.JwtException ex) {
+        } catch (io.jsonwebtoken.JwtException
+                 | org.springframework.security.core.userdetails.UsernameNotFoundException ex) {
+            // Bad token OR user no longer exists: continue as anonymous -> Security returns 401, not 500
         }
         filterChain.doFilter(request,response);
     }
