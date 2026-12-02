@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mediqueue
+      POSTGRES_USER: mediqueue
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD missing in .env}
+      TZ: Asia/Kolkata
+    volumes:
+      - pgdata:/var/lib/postgresql/data        # data survives container restarts
+    healthcheck:                               # backend waits until Postgres really accepts connections
+      test: ["CMD-SHELL", "pg_isready -U mediqueue -d mediqueue"]
+      interval: 5s
+      retries: 12
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+
+  backend:
+    build: .
+    restart: unless-stopped
+    mem_limit: 768m
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_started }
+    environment:
+      TZ: Asia/Kolkata
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mediqueue   # "postgres" = service name above
+      SPRING_DATASOURCE_USERNAME: mediqueue
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATA_REDIS_HOST: valkey
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET missing in .env}
+      JWT_EXPIRATION: "86400000"                                         # 24 h, same as laptop
+      MEDIQUEUE_ADMIN_BOOTSTRAP_SECRET: ${BOOTSTRAP_SECRET:?BOOTSTRAP_SECRET missing in .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-not-set}
+      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8080:8080"   # reachable only from this machine; Caddy will face the internet
+
+volumes:
+  pgdata:
