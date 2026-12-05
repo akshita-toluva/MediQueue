@@ -5,6 +5,7 @@ import com.mediqueue.dto.AdminCreatedUserResponse;
 import com.mediqueue.dto.AuthResponse;
 import com.mediqueue.dto.LoginRequest;
 import com.mediqueue.dto.RegisterRequest;
+import com.mediqueue.entity.Departments;
 import com.mediqueue.entity.User;
 import com.mediqueue.exception.UnauthorizedActionException;
 import com.mediqueue.repository.UserRepository;
@@ -135,16 +136,16 @@ public class AuthService {
         return user;
     }
 
-    // " cardiology " + existing "Cardiology" -> "Cardiology". Otherwise the department splits
-    // in two: two dashboard rows, two cache keys, patients see half the doctors.
+    // Only the fixed list is allowed. Case and extra spaces are forgiven: " cardiology " -> "Cardiology".
     private String canonicalDepartment(String raw) {
         if (raw == null || raw.isBlank()) {
             throw new IllegalArgumentException("Doctors must provide department and avgConsultationTime");
         }
         String cleaned = raw.trim().replaceAll("\\s+", " ");
-        return doctorRepository.findDistinctDepartments().stream()
-                .filter(existing -> existing.equalsIgnoreCase(cleaned))
+        return Departments.ALL.stream()
+                .filter(d -> d.equalsIgnoreCase(cleaned))
                 .findFirst()
-                .orElse(cleaned);
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Department must be one of: " + String.join(", ", Departments.ALL)));
     }
 }

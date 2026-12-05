@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import api, { getErrorMessage } from '../api/client'
+import { DEPARTMENTS } from '../constants/departments'
 
 const EMPTY_FORM = { name: '', email: '', password: '', role: 'DOCTOR', department: '', avgConsultationTime: 15 }
 const INPUT = 'w-full rounded-md border border-line bg-white px-3 py-2 text-base focus:outline-none focus:border-ward-700 focus:ring-2 focus:ring-ward-700/20'
@@ -33,9 +34,6 @@ export default function AdminDoctorsPage() {
     }
   }
 
-  // Existing names feed the datalist, so the admin picks "Cardiology" instead of typing a variant
-  const departments = doctors ? [...new Set(doctors.map((d) => d.department))] : []
-
   return (
     <section>
       <div className="flex items-center justify-between">
@@ -44,7 +42,7 @@ export default function AdminDoctorsPage() {
       </div>
       {error && <p role="alert" className="mt-5 border-l-4 border-alert bg-red-50 px-3 py-2 text-sm text-alert">{error}</p>}
 
-      <AddStaffForm departments={departments} onCreated={() => setRefresh((n) => n + 1)} />
+      <AddStaffForm onCreated={() => setRefresh((n) => n + 1)} />
 
       <section className="mt-6 rounded-xl border border-line bg-white p-5">
         <h3 className="font-semibold">All doctors</h3>
@@ -87,7 +85,7 @@ export default function AdminDoctorsPage() {
   )
 }
 
-function AddStaffForm({ departments, onCreated }) {
+function AddStaffForm({ onCreated }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -140,10 +138,10 @@ function AddStaffForm({ departments, onCreated }) {
         {isDoctor && (
           <>
             <label className="text-sm font-medium">Department
-              <input className={INPUT} list="dept-options" value={form.department} onChange={set('department')} required maxLength={60} />
-              <datalist id="dept-options">
-                {departments.map((d) => <option key={d} value={d} />)}
-              </datalist>
+              <select className={INPUT} value={form.department} onChange={set('department')} required>
+                <option value="" disabled>Select a department</option>
+                {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
             </label>
             <label className="text-sm font-medium">Avg consultation (minutes)
               <input className={INPUT} type="number" min={1} max={120} value={form.avgConsultationTime}

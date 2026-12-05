@@ -168,7 +168,7 @@ class AppointmentServiceTest {
         // guards: one waiting visit per patient per doctor
         when(doctorRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(doctorA));
         when(doctorAvailabilityCache.get(10L)).thenReturn(true);
-        when(waitTimeEstimationService.classifyPriority("fever")).thenReturn(Priority.NORMAL);
+        when(waitTimeEstimationService.classifyPriority(eq("fever"), any())).thenReturn(Priority.NORMAL);
         when(appointmentRepository.findFirstByPatientIdAndDoctorIdAndStatus(100L, 10L, AppointmentStatus.PENDING))
                 .thenReturn(Optional.of(appointmentWithStatus(AppointmentStatus.PENDING, Priority.NORMAL)));
 

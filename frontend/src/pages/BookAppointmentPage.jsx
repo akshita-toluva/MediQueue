@@ -1,15 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import api, { getErrorMessage } from '../api/client'
+import { DEPARTMENTS } from '../constants/departments'
+
+// Same codes as the backend RedFlag enum. Any tick = seen first.
+const RED_FLAGS = [
+  ['SEVERE_PAIN', 'Severe pain right now'],
+  ['HEAVY_BLEEDING', 'Heavy or non-stop bleeding'],
+  ['PREGNANT_PAIN_OR_BLEEDING', 'Pregnant, with pain or bleeding'],
+  ['CHEST_PAIN_OR_BREATHLESS', 'Chest pain or trouble breathing'],
+  ['FAINTED_OR_CONFUSED', 'Fainted, very drowsy or confused'],
+]
 
 export default function BookAppointmentPage() {
   const [doctors, setDoctors] = useState(null)     // null = loading
   const [department, setDepartment] = useState('')
   const [doctorId, setDoctorId] = useState('')
   const [symptoms, setSymptoms] = useState('')
+  const [redFlags, setRedFlags] = useState([])   // codes of ticked boxes
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [booked, setBooked] = useState(null)       // AppointmentResponse after success
+
+  function toggleFlag(code) {
+    setRedFlags((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]))
+  }
 
   // One call loads every AVAILABLE doctor; departments and filtering are derived locally.
   useEffect(() => {
@@ -18,11 +33,11 @@ export default function BookAppointmentPage() {
       .catch((err) => setError(getErrorMessage(err)))
   }, [])
 
-  // useMemo: recompute only when the doctor list changes, not on every keystroke
-  const departments = useMemo(
-    () => [...new Set((doctors ?? []).map((d) => d.department))].sort(),
-    [doctors],
-  )
+    // Fixed hospital departments, in a fixed order, showing only those with an available doctor
+    const departments = useMemo(
+      () => DEPARTMENTS.filter((d) => (doctors ?? []).some((doc) => doc.department === d)),
+      [doctors],
+    )
   const doctorsInDept = (doctors ?? []).filter((d) => d.department === department)
 
   async function handleSubmit(e) {
@@ -34,6 +49,7 @@ export default function BookAppointmentPage() {
       const { data } = await api.post('/api/appointments/book', {
         doctorId: Number(doctorId),
         symptomDescription: symptoms.trim(),
+        redFlags
       })
       setBooked(data)
     } catch (err) {
@@ -49,7 +65,9 @@ export default function BookAppointmentPage() {
     <section className="max-w-xl">
       <h2 className="text-2xl font-bold tracking-tight">Book a visit</h2>
       <p className="mt-2 text-muted">Choose a department and doctor, then tell us why you're coming in.</p>
-
+      <p role="note" className="mt-4 border-l-4 border-alert bg-red-50 px-3 py-2 text-sm text-alert">
+        Life-threatening? Call <strong>108</strong> or go to the Emergency department. Don't wait for an OPD slot.
+      </p>
       {error && <p role="alert" className="mt-5 border-l-4 border-alert bg-red-50 px-3 py-2 text-sm text-alert">{error}</p>}
       {doctors === null && !error && <p className="mt-6 text-muted">Loading doctors…</p>}
       {doctors && doctors.length === 0 && (
@@ -81,9 +99,19 @@ export default function BookAppointmentPage() {
           <textarea id="symptoms" required rows={4} maxLength={500} value={symptoms}
             onChange={(e) => setSymptoms(e.target.value)}
             className="w-full rounded-md border border-line bg-white px-3 py-2.5" />
-          <p className="mt-1.5 mb-6 text-sm text-muted">
-            Describe your main symptom. Urgent symptoms such as chest pain or difficulty breathing are seen first.
-          </p>
+          <p className="mt-1.5 mb-5 text-sm text-muted">Describe your main symptom in your own words.</p>
+
+          <fieldset className="mb-6 rounded-md border border-line bg-white px-4 py-3">
+            <legend className="px-1 text-sm font-semibold">Do any of these apply right now?</legend>
+            {RED_FLAGS.map(([code, label]) => (
+              <label key={code} className="flex items-center gap-2 py-1.5 text-sm">
+                <input type="checkbox" checked={redFlags.includes(code)} onChange={() => toggleFlag(code)}
+                  className="h-4 w-4 accent-alert" />
+                {label}
+              </label>
+            ))}
+            <p className="mt-1 text-xs text-muted">Ticking any of these moves you to the front of the queue. A doctor will confirm.</p>
+          </fieldset>
 
           <button type="submit" disabled={submitting}
             className="w-full rounded-md bg-ward-700 py-2.5 font-semibold text-white hover:bg-ward-800 disabled:opacity-60">
