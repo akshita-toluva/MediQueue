@@ -26,22 +26,6 @@ MediQueue runs a hospital outpatient (OPD) queue end to end: patients book a vis
 
 ---
 
-## Architecture
-
-```mermaid
-flowchart LR
-    B["Browser<br/>React SPA"] -->|HTTPS| C["Caddy<br/>TLS · reverse proxy"]
-    C -->|static files| R["React build"]
-    C -->|/api/*| S["Spring Boot API"]
-    C -->|/ws/* STOMP WebSocket| S
-    S --> P[("PostgreSQL<br/>Flyway migrations")]
-    S --> V[("Valkey<br/>cache · token blocklist · rate limits")]
-    S -->|diet suggestions only| G["Gemini API<br/>(Spring AI)"]
-```
-
-All four services run with Docker Compose on one AWS EC2 instance (Mumbai). Caddy obtains and renews the Let's Encrypt certificate automatically; the database and cache are not exposed to the internet.
-
----
 
 ## Engineering decisions
 
