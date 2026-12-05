@@ -35,9 +35,25 @@ services:
       JWT_EXPIRATION: "86400000"                                         # 24 h, same as laptop
       MEDIQUEUE_ADMIN_BOOTSTRAP_SECRET: ${BOOTSTRAP_SECRET:?BOOTSTRAP_SECRET missing in .env}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-not-set}
-      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-http://localhost:5173}
+      WS_ALLOWED_ORIGINS: https://${DOMAIN:?DOMAIN missing in .env}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN missing in .env}
     ports:
-      - "127.0.0.1:8080:8080"   # reachable only from this machine; Caddy will face the internet
+      - "80:80"         # needed once, for Let's Encrypt to verify the domain; then redirects to https
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    volumes:
+      - caddy_data:/data       # certificates survive restarts (Let's Encrypt has rate limits)
+      - caddy_config:/config
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
