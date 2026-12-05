@@ -52,6 +52,9 @@ public class Appointment {
     @Column(name = "symptoms", length = 500)
     private String symptoms;
 
+    @Column(name = "red_flags", length = 200)
+    private String redFlags;     // e.g. "HEAVY_BLEEDING,SEVERE_PAIN"; null = none ticked
+
     @Column(name = "consultation_started_at")
     private LocalDateTime consultationStartedAt;
 

@@ -109,6 +109,7 @@ export default function DoctorHome() {
               <p className="text-ward-100">Now seeing</p>
               <p className="mt-1 text-3xl font-bold">{current.patientName}</p>
               <p className="mt-2 text-ward-100">{current.symptoms || 'No symptoms recorded'}</p>
+              <RedFlagChips flags={current.redFlags} />
               <p className="mt-2 text-sm text-ward-100">
                 In consultation for {minutesSince(current.consultationStartedAt, now)} min
                 (since {fmtTime(current.consultationStartedAt)})
@@ -155,6 +156,7 @@ export default function DoctorHome() {
                     {urgent && <span className="ml-2 rounded bg-alert px-1.5 py-0.5 text-xs font-bold text-white">URGENT</span>}
                   </p>
                   <p className="mt-1 text-sm text-muted">{p.symptoms || 'No symptoms recorded'}</p>
+                  <RedFlagChips flags={p.redFlags} />
                   <p className="mt-1 text-xs text-muted">Booked {fmtTime(p.bookedAt)}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -298,5 +300,17 @@ function ReviewGroup({ title, options, selected, onToggle }) {
         ))}
       </div>
     </fieldset>
+  )
+}
+
+// The red-flag answers the patient ticked: WHY this visit is urgent
+function RedFlagChips({ flags }) {
+  if (!flags || flags.length === 0) return null
+  return (
+    <ul className="mt-2 flex flex-wrap gap-1.5">
+      {flags.map((f) => (
+        <li key={f} className="rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-alert">{f}</li>
+      ))}
+    </ul>
   )
 }

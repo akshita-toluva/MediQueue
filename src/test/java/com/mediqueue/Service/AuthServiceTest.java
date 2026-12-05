@@ -51,7 +51,6 @@ class AuthServiceTest {
     private Doctor registerAndCaptureDoctor(String department) {
         when(userRepository.existsByEmail(anyString())).thenReturn(false);
         when(passwordEncoder.encode(anyString())).thenReturn("hashed");
-        when(doctorRepository.findDistinctDepartments()).thenReturn(List.of("Cardiology", "Orthopedics"));
 
         authService.registerByAdmin(doctorRequest(department), null);
 
@@ -66,8 +65,17 @@ class AuthServiceTest {
     }
 
     @Test
-    void newDepartmentIsTrimmedAndSpacesCollapsed() {
-        assertEquals("Neurology Dept", registerAndCaptureDoctor("  Neurology   Dept ").getDepartment());
+    void departmentCaseAndSpacesAreForgiven() {
+        assertEquals("General Medicine", registerAndCaptureDoctor("  general   MEDICINE ").getDepartment());
+    }
+
+    @Test
+    void unknownDepartmentIsRejectedBeforeAnythingIsSaved() {
+        when(userRepository.existsByEmail(anyString())).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> authService.registerByAdmin(doctorRequest("Neurology"), null));
+        verify(userRepository, never()).save(any());
     }
 
     @Test

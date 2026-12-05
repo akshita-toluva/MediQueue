@@ -1,6 +1,7 @@
 package com.mediqueue.Service;
 
 import com.mediqueue.entity.Priority;
+import com.mediqueue.entity.RedFlag;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -34,7 +35,9 @@ public class WaitTimeEstimationService {
             Set.of("breathing", "difficulty"),
             Set.of("breathing", "trouble"),
             Set.of("breathe", "unable"),
-            Set.of("consciousness", "lost")
+            Set.of("consciousness", "lost"),
+            Set.of("severe", "pain"),
+            Set.of("bleeding", "heavily")
     );
 
     private static final int MIN_SAMPLES = 3;
@@ -59,6 +62,14 @@ public class WaitTimeEstimationService {
             weightTotal += weight;
         }
         return weightedSum / weightTotal;
+    }
+
+    // Red flags first (structured = reliable); the free text is only the backup net.
+    public Priority classifyPriority(String symptomDescription, Set<RedFlag> redFlags) {
+        if (redFlags != null && !redFlags.isEmpty()) {
+            return Priority.EMERGENCY;
+        }
+        return classifyPriority(symptomDescription);
     }
 
     public Priority classifyPriority(String symptomDescription) {

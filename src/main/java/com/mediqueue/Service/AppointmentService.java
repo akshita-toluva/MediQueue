@@ -62,7 +62,9 @@ public class AppointmentService {
             throw new ConflictException("Doctor is not available");
         }
 
-        Priority priority = waitTimeEstimationService.classifyPriority(request.getSymptomDescription());
+        Priority priority = waitTimeEstimationService.classifyPriority(
+                request.getSymptomDescription(), request.getRedFlags());
+        String redFlags = RedFlag.toColumn(request.getRedFlags());
 
         Optional<Appointment> existing = appointmentRepository
                 .findFirstByPatientIdAndDoctorIdAndStatus(patient.getId(), doctor.getId(), AppointmentStatus.PENDING);
@@ -73,6 +75,7 @@ public class AppointmentService {
             if (priority == Priority.EMERGENCY && current.getPriority() == Priority.NORMAL) {
                 current.setPriority(Priority.EMERGENCY);
                 current.setSymptoms(request.getSymptomDescription().trim());   // doctor needs the newer, worse symptoms
+                current.setRedFlags(redFlags);               // doctor sees WHY it became urgent
                 current.setEscalatedAt(LocalDateTime.now());
                 priorityAuditLogRepository.save(PriorityAuditLog.builder()
                         .appointment(current)
@@ -96,6 +99,7 @@ public class AppointmentService {
                 .status(AppointmentStatus.PENDING)
                 .queuePosition(queuePosition)
                 .symptoms(request.getSymptomDescription().trim())
+                .redFlags(redFlags)
                 .build();
         Appointment saved = appointmentRepository.save(appointment);
         queueRepository.save(QueueEntry.builder()
@@ -394,7 +398,7 @@ public class AppointmentService {
 
     private DoctorQueueItem toQueueItem(Appointment a) {
         return new DoctorQueueItem(a.getId(), a.getPatient().getName(), a.getSymptoms(),
-                a.getPriority(), a.getQueuePosition(), a.getBookedAt(), a.getConsultationStartedAt());
+                RedFlag.labelsOf(a.getRedFlags()), a.getPriority(), a.getQueuePosition(), a.getBookedAt(), a.getConsultationStartedAt());
     }
 
     private void broadcastAfterCommit(Appointment appointment) {

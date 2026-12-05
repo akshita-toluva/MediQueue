@@ -100,4 +100,22 @@ class WaitTimeEstimationServiceTest {
     void halfAMatch_staysNormal(String symptoms) {
         assertEquals(Priority.NORMAL, service.classifyPriority(symptoms));
     }
+
+    @Test
+    void anyRedFlag_isEmergency_evenWithMildText() {
+        assertEquals(Priority.EMERGENCY, service.classifyPriority("routine check-up",
+                java.util.Set.of(com.mediqueue.entity.RedFlag.HEAVY_BLEEDING)));
+    }
+
+    @Test
+    void noRedFlags_fallsBackToTextRule() {
+        assertEquals(Priority.NORMAL, service.classifyPriority("mild cough", java.util.Set.of()));
+        assertEquals(Priority.NORMAL, service.classifyPriority("mild cough", null));
+    }
+
+    @Test
+    void severePainAnywhere_isEmergency() {
+        // the case found while testing the live site
+        assertEquals(Priority.EMERGENCY, service.classifyPriority("severe pain in the uterus"));
+    }
 }
