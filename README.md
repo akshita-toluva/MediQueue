@@ -26,6 +26,7 @@ MediQueue runs a hospital outpatient (OPD) queue end to end: patients book a vis
 
 ---
 
+
 ## Engineering decisions
 
 | Problem | Decision |
