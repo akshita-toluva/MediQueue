@@ -26,7 +26,6 @@ public class SpringAiDietSuggestionClient implements DietSuggestionClient {
     private final String apiKey;
     private final boolean configured;
     private final int timeoutSeconds;
-    // One virtual thread per call (Java 21): cheap, and lets us STOP WAITING after the time limit
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
     public SpringAiDietSuggestionClient(ChatClient.Builder builder,
