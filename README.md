@@ -23,7 +23,6 @@ MediQueue runs a hospital outpatient (OPD) queue end to end: patients book a vis
 **Admin portal**
 - Create doctor and admin accounts (fixed department list)
 - Dashboard: department load, peak hours, 30-day no-show rates, wait-time estimate accuracy (Recharts)
-- 
 - **Ask analytics** (AI agent): ask questions like "Which department had the most no-shows this month?" — answered from the real analytics through read-only tools
 ---
 
