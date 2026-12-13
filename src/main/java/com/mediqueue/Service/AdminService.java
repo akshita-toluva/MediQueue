@@ -8,6 +8,7 @@ import com.mediqueue.repository.QueueRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.mediqueue.entity.Departments;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,7 +46,8 @@ public class AdminService {
 
         // Union of both key sets: a department with patients but ZERO doctors must still appear,
         // because that's the most urgent row on the dashboard. TreeSet keeps it alphabetical.
-        Set<String> departments = new TreeSet<>(activeByDept.keySet());
+        Set<String> departments = new TreeSet<>(Departments.ALL);
+        departments.addAll(activeByDept.keySet());
         departments.addAll(doctorsByDept.keySet());
 
         List<DepartmentLoadResponse> result = new ArrayList<>();
@@ -108,5 +110,22 @@ public class AdminService {
                 WaitTimeAccuracyCalculator.summarize("All departments", samples),
                 perDept,
                 WaitTimeAccuracyCalculator.distribution(samples));
+    }
+
+    // Average ACTUAL wait per department. Reuses the same read-only query as getWaitAccuracy,
+    // so no new SQL. Aggregates only: no patient names or ids leave this method.
+    public List<AverageWaitResponse> getAverageWait(int days) {
+        List<WaitSample> samples = queueRepository.findWaitSamplesSince(since(days));   // same 1..365 check
+        Map<String, List<Integer>> byDept = new TreeMap<>();                           // alphabetical
+        for (WaitSample s : samples) {
+            byDept.computeIfAbsent(s.department(), k -> new ArrayList<>()).add(s.actual());
+        }
+        List<AverageWaitResponse> result = new ArrayList<>();
+        for (Map.Entry<String, List<Integer>> e : byDept.entrySet()) {
+            double avg = e.getValue().stream().mapToInt(Integer::intValue).average().orElse(0);
+            result.add(new AverageWaitResponse(e.getKey(), e.getValue().size(),
+                    Math.round(avg * 10) / 10.0));   // 1 decimal place
+        }
+        return result;
     }
 }

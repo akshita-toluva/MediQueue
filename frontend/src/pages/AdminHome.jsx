@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import api, { getErrorMessage } from '../api/client'
 import { Link } from 'react-router'
+import AskAnalyticsPanel from '../components/AskAnalyticsPanel'
 
 // Colour-blind-validated pair on a white surface (blue / orange). Text never uses these colours.
 const SERIES_1 = '#2a78d6'
@@ -18,6 +19,13 @@ export default function AdminHome() {
   const [noShow, setNoShow] = useState(null)
   const [accuracy, setAccuracy] = useState(null)
   const [error, setError] = useState('')
+  const [askOpen, setAskOpen] = useState(false)
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') setAskOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   // Today's load: live numbers, independent of the range filter
   useEffect(() => {
@@ -54,7 +62,6 @@ export default function AdminHome() {
       </div>
 
       {error && <p role="alert" className="mt-5 border-l-4 border-alert bg-red-50 px-3 py-2 text-sm text-alert">{error}</p>}
-
       <Card title="Department load · today" subtitle="Patients waiting or in consultation vs doctors accepting bookings">
         {load === null ? <Loading /> : load.length === 0 ? <Empty text="No departments yet." /> : (
           <>
@@ -154,6 +161,25 @@ export default function AdminHome() {
           </>
         )}
       </Card>
+
+      <button type="button" onClick={() => setAskOpen(true)}
+        className="fixed bottom-6 right-6 z-40 rounded-full bg-ward-700 px-5 py-3 font-semibold text-white shadow-lg hover:bg-ward-800">
+        Ask analytics
+      </button>
+
+      <div className={askOpen ? 'fixed inset-0 z-50 flex justify-end' : 'hidden'}
+        role="dialog" aria-modal="true" aria-label="Ask analytics">
+        <div className="absolute inset-0 bg-black/30" onClick={() => setAskOpen(false)} />
+        <aside className="relative h-full w-full max-w-md overflow-y-auto bg-white px-5 pb-6 shadow-xl">
+          <div className="sticky top-0 z-10 flex justify-end bg-white pt-4 pb-1">
+             <button type="button" onClick={() => setAskOpen(false)} aria-label="Close"
+                className="rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium hover:bg-paper">
+                Close
+             </button>
+          </div>
+          <AskAnalyticsPanel />
+        </aside>
+      </div>
     </section>
   )
 }
