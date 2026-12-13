@@ -121,7 +121,7 @@ Admins can ask analytics questions in plain English ("Ask analytics" on the dash
 
 | Layer | What | Result                                                                                         |
 |---|---|------------------------------------------------------------------------------------------------|
-| Unit / integration | JUnit 5 + Mockito, Spring context and concurrency tests | 109 tests, run in GitHub Actions CI on every PR                                                |
+| Unit / integration | JUnit 5 + Mockito, Spring context and concurrency tests | 102 tests, run in GitHub Actions CI on every PR                                                |
 | API regression | Postman suite (run with Newman) | 293 assertions                                                                                 |
 | Load | k6 (`loadtest/booking-test.js`) | 50 concurrent bookings → 0 duplicate positions; 50 concurrent users → **p95 45 ms, 0% errors** |
 
