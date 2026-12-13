@@ -39,6 +39,7 @@ public class AdminAgentService {
               anything else (medical advice, individual patients, coding, general knowledge), reply exactly:
               "I can only answer questions about MediQueue analytics."
             - Tools accept 1 to 90 days. If no period is given, use 30 days. If more than 90 is asked, use 90 and say so.
+            - If every department has the same value (for example all zero), say that plainly instead of naming one department.
             - Keep answers short (at most 6 sentences or a short list) and state the time period you used.
             """;
 

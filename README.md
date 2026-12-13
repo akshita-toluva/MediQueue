@@ -1,6 +1,6 @@
 # MediQueue — Hospital OPD Queue Management System
 
-**Live:** https://mediqueue-akshita.duckdns.org  ·  **Stack:** Java 21 · Spring Boot 4 · React 19 · PostgreSQL · Valkey (Redis) · WebSockets · Docker · AWS
+**Live:** https://mediqueue-akshita.duckdns.org  ·  **Stack:** Java 21 · Spring Boot 4 · React 19 · PostgreSQL · Valkey (Redis) · WebSockets · Docker · AWS · Spring AI · MCP
 
 MediQueue runs a hospital outpatient (OPD) queue end to end: patients book a visit and watch their place in line update live, doctors call patients in priority order, and admins see department load, no-show rates and how accurate the wait-time estimates really are.
 
@@ -24,6 +24,7 @@ MediQueue runs a hospital outpatient (OPD) queue end to end: patients book a vis
 - Create doctor and admin accounts (fixed department list)
 - Dashboard: department load, peak hours, 30-day no-show rates, wait-time estimate accuracy (Recharts)
 - **Ask analytics** (AI agent): ask questions like "Which department had the most no-shows this month?" — answered from the real analytics through read-only tools
+
 ---
 
 ## Architecture
@@ -151,7 +152,7 @@ docker run --rm --network mediqueue_default -v "$PWD/loadtest:/scripts" -e SECRE
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Spring Boot 4, Spring Security, JWT, Spring Data JPA, Flyway, Spring AI |
+| Backend | Java 21, Spring Boot 4, Spring Security, JWT, Spring Data JPA, Flyway, Spring AI (Gemini, tool calling), MCP server |
 | Frontend | React 19, Vite, Tailwind CSS 4, Recharts, STOMP over WebSocket |
 | Data | PostgreSQL 16, Valkey 8 |
 | Testing | JUnit 5, Mockito, Postman/Newman, k6 |
