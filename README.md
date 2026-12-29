@@ -101,7 +101,7 @@ flowchart TB
 | Security | JWT with server-side revocation (logout), role-based access, token-bucket rate limiting on login and admin bootstrap, WebSocket origin check, secrets only via environment variables |
 | Data safety | Nightly `pg_dump` backups with 14-day retention (`deploy/backup.sh`), restore tested |
 
-Data structures used: min-heap priority queue (call order), sliding-window no-show tracker (30 days), HashMap + Redis doctor-availability cache.
+Data structures used: min-heap priority queue (call order), sliding-window no-show tracker (30 days), HashMap + Valkey (Redis-compatible) doctor-availability cache.
 
 ---
 
@@ -122,8 +122,7 @@ Admins can ask analytics questions in plain English ("Ask analytics" on the dash
 | Layer | What | Result                                                                                         |
 |---|---|------------------------------------------------------------------------------------------------|
 | Unit / integration | JUnit 5 + Mockito, Spring context and concurrency tests | 102 tests, run in GitHub Actions CI on every PR                                                |
-| API regression | Postman suite (run with Newman) | 293 assertions                                                                                 |
-| Load | k6 (`loadtest/booking-test.js`) | 50 concurrent bookings → 0 duplicate positions; 50 concurrent users → **p95 45 ms, 0% errors** |
+| Load | k6 (`loadtest/booking-test.js`) | 50 concurrent bookings → 0 duplicate positions; 50 concurrent users → **p95 45 ms, 0% errors** (local Docker) |
 
 ---
 
